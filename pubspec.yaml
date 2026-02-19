@@ -1,0 +1,110 @@
+name: neuf_metre_carre
+description: "A new Flutter project."
+
+publish_to: 'none'
+
+
+version: 1.0.0+2
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2
+  firebase_core: ^3.7.0
+  firebase_messaging: ^15.1.0
+  google_fonts: ^6.1.0
+  cupertino_icons: ^1.0.8
+  google_sign_in: ^6.2.1
+  http: ^1.2.0
+  shared_preferences: ^2.3.1
+  image_picker: ^1.1.1
+  collection: ^1.17.0
+  url_launcher: ^6.2.6
+  webview_flutter: ^4.9.0
+  checkout_flutter: ^1.0.4
+  crypto: ^3.0.6
+  dio: ^5.7.0
+  fluttertoast: ^8.2.8
+  sign_in_with_apple: ^6.1.0
+
+
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  video_player: ^2.9.1
+
+
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.13.1
+
+
+flutter:
+  assets:
+    - assets/
+    - assets/onboarding1.png
+    - assets/onboarding2.png
+    - assets/onboarding3.png
+    - assets/coffee_cup.png
+    - assets/google.png
+    - assets/apple.png
+    - assets/instagram.png
+    - assets/coffee_banner.jpg
+    - assets/iced_coffee.png
+    - assets/coffee_cupp.png
+    - assets/avatar.jpg
+    - assets/Logo white.png
+    - assets/cart.png
+    - assets/favorite.png
+    - assets/receipt.png
+    - assets/home.png
+    - assets/coffee_banner.mp4
+    - assets/Heart.png
+    - assets/arrow_forward.png
+    - assets/iced_machiato.mp4
+    - assets/Milk.png
+    - assets/Add.png
+    - assets/topping.png
+    - assets/iced.png
+    - assets/applepay.png
+    - assets/googlepay.png
+    - assets/cafe_icon.png
+    - assets/profile_girl.jpg
+    - assets/edit.png
+    - assets/edit1.png
+    - assets/time.png
+    - assets/setting.png
+    - assets/notification.png
+    - assets/latte.png
+    - assets/cappuccino.png
+    - assets/cold_brew.png
+    - assets/vanilla_latte.png
+    - assets/no_favorites_light.png
+    - assets/no_favorites_dark.png
+    - assets/no_receipts_light.png
+    - assets/no_receipts_dark.png
+    - assets/affogato.png
+    - assets/iced_coffee.png
+    - assets/coffee_background.jpg
+    - assets/no_product_dark.png
+    - assets/no_product_light.png
+    - assets/no_receipts_dark.png
+    - assets/no_receipts_light.png
+
+
+
+
+
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo9m2.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/cafe_icon.png"
