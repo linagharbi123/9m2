@@ -638,7 +638,10 @@ class _ProfilePageState extends State<ProfilePage> {
           height: 100,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            // Si l'image réseau échoue, essayer l'image locale si disponible
+            UserService.clearInvalidProfileImageUrl();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(() => _profileImage = null);
+            });
             final localPath = _localImage?.path;
             if (localPath != null && File(localPath).existsSync()) {
               return Image.file(
@@ -648,7 +651,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 fit: BoxFit.cover,
               );
             }
-            // Sinon, utiliser l'image par défaut
             return Image.asset(
               'assets/profile_girl.jpg',
               width: 100,

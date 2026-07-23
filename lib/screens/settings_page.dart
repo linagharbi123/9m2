@@ -6,6 +6,7 @@ import 'profile_page.dart';
 import 'help_support_page.dart';
 import 'privacy_policy_page.dart';
 import 'terms_conditions_page.dart';
+import 'delete_account_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({Key? key}) : super(key: key);
@@ -137,6 +138,25 @@ class _SettingsPageState extends State<SettingsPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const TermsConditionsPage()),
+                  );
+                },
+              ),
+              const SizedBox(height: 25),
+              Text(
+                "ACCOUNT",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.6),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _buildNavigationTile(
+                "Delete Account",
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DeleteAccountPage()),
                   );
                 },
               ),

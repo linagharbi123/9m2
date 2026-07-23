@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme_provider.dart';
 import 'login_screen.dart';
+import 'privacy_policy_page.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -15,6 +16,7 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _agreedToPrivacyPolicy = false;
 
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -28,6 +30,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _emailError;
   String? _passwordError;
   String? _confirmPasswordError;
+  String? _generalError; // Erreur générale (ex: credentials déjà utilisés)
 
   // ✅ Fonction de validation du mot de passe (sans caractères spéciaux)
   bool _isPasswordValid(String password) {
@@ -52,6 +55,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _emailError = null;
       _passwordError = null;
       _confirmPasswordError = null;
+      _generalError = null;
     });
 
     bool hasError = false;
@@ -86,6 +90,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       hasError = true;
     } else if (password != confirmPassword) {
       _confirmPasswordError = "Passwords do not match";
+      hasError = true;
+    }
+
+    if (!_agreedToPrivacyPolicy) {
+      _generalError = "Please agree to the Privacy Policy to continue.";
       hasError = true;
     }
 
@@ -128,10 +137,43 @@ class _SignUpScreenState extends State<SignUpScreen> {
           );
         });
       } else {
-        final data = jsonDecode(response.body);
+        // ❌ Erreur API (ex: email/credentials déjà utilisés)
+        String errorMessage = "An error occurred. Please try again.";
+        try {
+          final data = jsonDecode(response.body);
+          if (data is Map<String, dynamic>) {
+            errorMessage = (data['message'] ?? data['error'] ?? data['detail'] ?? data['msg'] ?? '').toString();
+            if (data['email'] != null) {
+              final emailErr = data['email'];
+              errorMessage = emailErr is List ? (emailErr.isNotEmpty ? emailErr.first.toString() : errorMessage) : emailErr.toString();
+            }
+            if (errorMessage.isEmpty) errorMessage = "An error occurred. Please try again.";
+          }
+        } catch (_) {
+          if (response.statusCode == 400 || response.statusCode == 409 || response.statusCode == 422) {
+            errorMessage = "This email is already registered. Please use different credentials or log in.";
+          }
+        }
+        // Message spécifique pour credentials déjà utilisés
+        final bodyLower = response.body.toLowerCase();
+        if (bodyLower.contains('already') || bodyLower.contains('exist') || bodyLower.contains('registered') || bodyLower.contains('taken') || bodyLower.contains('used')) {
+          errorMessage = "These credentials are already in use. Please use different credentials or log in.";
+        }
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _emailError = errorMessage;
+          });
+        }
+        return;
       }
     } catch (e) {
-      print('Erreur lors de l’inscription : $e');
+      print("Erreur lors de l'inscription : $e");
+      if (mounted) {
+        setState(() {
+          _generalError = "Connection error. Please check your internet and try again.";
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -181,7 +223,30 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 16),
-
+                        if (_generalError != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.red.shade900.withOpacity(0.3) : Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.red.shade300),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.error_outline, color: Colors.red.shade400, size: 20),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _generalError!,
+                                      style: TextStyle(color: Colors.red.shade400, fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         _buildTextField(
                           label: "Full Name",
                           hint: "Your Full Name",
@@ -236,6 +301,56 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           borderColor: borderColor,
                           fillColor: fillColor,
                           primaryColor: primaryColor,
+                        ),
+                        const SizedBox(height: 16),
+                        // App Store 5.1.1: Consent to Privacy Policy before data collection
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: Checkbox(
+                                  value: _agreedToPrivacyPolicy,
+                                  onChanged: (v) => setState(() => _agreedToPrivacyPolicy = v ?? false),
+                                  activeColor: primaryColor,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()),
+                                  ),
+                                  child: RichText(
+                                    text: TextSpan(
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: textColor.withOpacity(0.9),
+                                        height: 1.4,
+                                      ),
+                                      children: [
+                                        const TextSpan(text: "I agree to the "),
+                                        TextSpan(
+                                          text: "Privacy Policy",
+                                          style: TextStyle(
+                                            color: primaryColor,
+                                            fontWeight: FontWeight.w600,
+                                            decoration: TextDecoration.underline,
+                                          ),
+                                        ),
+                                        const TextSpan(text: " and consent to the collection and use of my data as described."),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 16),
                       ],

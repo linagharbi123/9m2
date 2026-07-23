@@ -77,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _tabs = ['For You', ...dynamicTabs];
         _isLoadingCategories = false;
       });
-      
+
       // Charger les sous-catégories depuis le cache aussi
       final cachedSubCategories = await CacheService.getSubCategories();
       if (cachedSubCategories != null && cachedSubCategories.isNotEmpty && mounted) {
@@ -93,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     }
-    
+
     // Ensuite, charger depuis l'API pour mettre à jour
     _fetchCategories();
   }
@@ -109,10 +109,10 @@ class _HomeScreenState extends State<HomeScreen> {
         final List<dynamic> data = json.decode(response.body);
         final List<Map<String, dynamic>> categories = data.cast<Map<String, dynamic>>();
         final List<String> dynamicTabs = categories.map((cat) => cat['name'] as String).toList();
-        
+
         // Sauvegarder dans le cache
         await CacheService.setMainCategories(categories);
-        
+
         if (mounted) {
           setState(() {
             _categories = categories;
@@ -145,10 +145,10 @@ class _HomeScreenState extends State<HomeScreen> {
           final mainId = sub['main_category_product_id'] as int;
           grouped.putIfAbsent(mainId, () => []).add(sub);
         }
-        
+
         // Sauvegarder dans le cache
         await CacheService.setSubCategories(subCats);
-        
+
         if (mounted) {
           setState(() {
             _subCategories = subCats;
@@ -190,10 +190,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
         final List<Map<String, dynamic>> products = data.cast<Map<String, dynamic>>();
-        
+
         // Sauvegarder dans le cache
         await CacheService.setProductsByCategory(mainCategoryId, products);
-        
+
         if (mounted) {
           setState(() {
             _allProductsByMainCategory[mainCategoryId] = products;
@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _isGif = false;
     _gifAssetPath = null;
     _gifNetworkUrl = null;
-    
+
     if (_selectedTabIndex == 0) {
       // Réinitialiser la description pour "For You"
       _currentDescription = 'Robots brewing your coffee\nfuture starts here';
@@ -245,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (videoFileName != null && videoFileName.isNotEmpty) {
       final videoUrl = 'https://www.9m2.coffee/get-public-image-server/$videoFileName';
       _currentVideoUrl = videoUrl;
-      
+
       // Vérifier si c'est un GIF (extension .gif ou si le serveur indique que c'est un GIF)
       final lowerFileName = videoFileName.toLowerCase();
       if (lowerFileName.endsWith('.gif')) {
@@ -714,7 +714,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final arrowColor = isDark ? Colors.white : Colors.black;
     // Couleur de la bordure selon le thème (opacité réduite pour moins d'intensité)
     final borderColor = isDark ? Colors.grey.shade700.withOpacity(0.3) : Colors.grey.shade300.withOpacity(0.3);
-    
+
     return SizedBox(
       height: 230,
       child: ListView.builder(
@@ -930,36 +930,36 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _isGif
                       ? (_gifAssetPath != null
-                          ? Image.asset(
-                              _gifAssetPath!,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(color: Colors.black);
-                              },
-                            )
-                          : _gifNetworkUrl != null
-                              ? Image.network(
-                                  _gifNetworkUrl!,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Container(color: Colors.black);
-                                  },
-                                )
-                              : Container(color: Colors.black))
+                      ? Image.asset(
+                    _gifAssetPath!,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(color: Colors.black);
+                    },
+                  )
+                      : _gifNetworkUrl != null
+                      ? Image.network(
+                    _gifNetworkUrl!,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(color: Colors.black);
+                    },
+                  )
+                      : Container(color: Colors.black))
                       : _videoController != null && _videoController!.value.isInitialized
-                          ? FittedBox(
-                              fit: BoxFit.cover,
-                              child: SizedBox(
-                                width: _videoController!.value.size.width,
-                                height: _videoController!.value.size.height,
-                                child: VideoPlayer(_videoController!),
-                              ),
-                            )
-                          : Container(color: Colors.black),
+                      ? FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _videoController!.value.size.width,
+                      height: _videoController!.value.size.height,
+                      child: VideoPlayer(_videoController!),
+                    ),
+                  )
+                      : Container(color: Colors.black),
                   Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -983,7 +983,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Qatar Location', style: TextStyle(color: Colors.white, fontSize: 14)),
+                                Text('UAE location', style: TextStyle(color: Colors.white, fontSize: 14)),
                                 Text('OPEN', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w300)),
                               ],
                             ),
@@ -1080,7 +1080,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: const Color(0xFFB6B6B6),
         backgroundImage: NetworkImage(_profileImageUrl!),
         onBackgroundImageError: (_, __) {
-          // Différer le setState jusqu'à la fin du frame actuel pour éviter l'erreur "Build scheduled during frame"
+          UserService.clearInvalidProfileImageUrl();
           SchedulerBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
               setState(() => _profileImageUrl = null);

@@ -45,6 +45,13 @@ class UserService {
     return prefs.getString(_localProfileImageKey);
   }
 
+  /// 📸 Supprime l'URL distante invalide (ex: 404) pour éviter de retenter
+  static Future<void> clearInvalidProfileImageUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_profileImageKey);
+    print('URL image de profil invalide supprimée du cache');
+  }
+
   /// 👤 Sauvegarde le nom de l'utilisateur
   static Future<void> saveUserName(String name) async {
     final prefs = await SharedPreferences.getInstance();
